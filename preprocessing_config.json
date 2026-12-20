@@ -1,0 +1,11 @@
+{
+    "img_size": 128,
+    "class_names": [
+        "Benign",
+        "Malignant"
+    ],
+    "threshold": 0.5,
+    "use_filters": false,
+    "final_architecture": "CNN without Augmentation",
+    "tensorflow_version": "2.22.0"
+}
