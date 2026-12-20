@@ -51,7 +51,6 @@ if os.path.exists(VIDEO_PATH):
             width: 100%;
             height: 100%;
             object-fit: cover;
-            filter: grayscale(100%) brightness(1.12) contrast(0.85);
             z-index: -2;
             pointer-events: none;
         }}
@@ -84,29 +83,38 @@ if os.path.exists(VIDEO_PATH):
             padding-bottom: 3rem;
         }}
 
-        h1, h2, h3, h4 {{
-            color: #343D45 !important;
-            font-weight: 650 !important;
-            letter-spacing: -0.6px;
-        }}
-
         h1 {{
+            color: #30383F !important;
             font-size: 46px !important;
+            font-weight: 700 !important;
+            letter-spacing: -1px;
         }}
 
         h2 {{
-            font-size: 29px !important;
+            color: #3C464E !important;
+            font-weight: 650 !important;
         }}
 
-        p, label, [data-testid="stMarkdownContainer"] {{
-            color: #58636C;
+        h3, h4 {{
+            color: #4A555E !important;
+            font-weight: 600 !important;
+        }}
+
+        p {{
+            color: #59656E !important;
+            line-height: 1.8;
+        }}
+
+        label {{
+            color: #46525B !important;
+            font-weight: 500 !important;
         }}
 
         [data-testid="stCaptionContainer"] {{
-            color: #78838B;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
+            color: #78838C !important;
+            letter-spacing: 2px;
             font-size: 12px;
+            font-weight: 600;
         }}
 
         [data-testid="stMetric"] {{
@@ -119,12 +127,12 @@ if os.path.exists(VIDEO_PATH):
         }}
 
         [data-testid="stMetricLabel"] {{
-            color: #697680 !important;
+            color: #68747D !important;
             font-size: 14px !important;
         }}
 
         [data-testid="stMetricValue"] {{
-            color: #35414B !important;
+            color: #303B44 !important;
             font-size: 30px !important;
             font-weight: 650 !important;
         }}
@@ -145,7 +153,7 @@ if os.path.exists(VIDEO_PATH):
 
         .stButton > button {{
             background: linear-gradient(135deg, #3D4852, #77838D);
-            color: white !important;
+            color: #FFFFFF !important;
             border: 1px solid rgba(255,255,255,0.3);
             border-radius: 13px;
             min-height: 52px;
@@ -161,10 +169,7 @@ if os.path.exists(VIDEO_PATH):
             transform: translateY(-3px);
             box-shadow: 0 12px 25px rgba(45,55,65,0.25);
             border: 1px solid rgba(255,255,255,0.5);
-        }}
-
-        .stButton > button:active {{
-            transform: translateY(0);
+            color: #FFFFFF !important;
         }}
 
         [data-testid="stImage"] {{
@@ -202,12 +207,12 @@ if os.path.exists(VIDEO_PATH):
         .welcome-card p {{
             font-size: 16px;
             line-height: 1.8;
-            color: #606B74;
+            color: #56616A !important;
             margin-bottom: 0;
         }}
 
         .section-label {{
-            color: #87929A;
+            color: #87929A !important;
             font-size: 11px;
             font-weight: 700;
             letter-spacing: 2px;
@@ -217,7 +222,7 @@ if os.path.exists(VIDEO_PATH):
         .footer {{
             text-align: center;
             padding: 30px 10px;
-            color: #77828A;
+            color: #68747D !important;
             font-size: 13px;
             letter-spacing: 2px;
         }}
@@ -240,8 +245,17 @@ else:
     .stApp {
         background: linear-gradient(135deg, #FFFFFF, #E5E9EC);
     }
+
+    h1, h2, h3, h4 {
+        color: #30383F !important;
+    }
+
+    p, label {
+        color: #59656E !important;
+    }
     </style>
     """, unsafe_allow_html=True)
+
     st.warning("Background video not found.")
 
 st.caption("EPSILON AI ACADEMY  /  SKIN HEALTH TECHNOLOGY")
@@ -261,7 +275,11 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-st.markdown('<p class="section-label">01 — IMAGE ANALYSIS</p>', unsafe_allow_html=True)
+st.markdown(
+    '<p class="section-label">01 — IMAGE ANALYSIS</p>',
+    unsafe_allow_html=True
+)
+
 st.header("Start Your Skin Check-up")
 
 uploaded_file = st.file_uploader(
@@ -270,6 +288,7 @@ uploaded_file = st.file_uploader(
 )
 
 if uploaded_file is not None:
+
     try:
         image = Image.open(uploaded_file).convert("RGB")
 
@@ -294,7 +313,9 @@ if uploaded_file is not None:
             )
 
         if analyze:
+
             with st.spinner("Analysing your image..."):
+
                 processed_image = image.resize((IMG_SIZE, IMG_SIZE))
 
                 img_array = np.array(processed_image).astype("float32") / 255.0
@@ -304,16 +325,25 @@ if uploaded_file is not None:
                     model.predict(img_array, verbose=0).ravel()[0]
                 )
 
-                prediction = "Malignant" if probability >= THRESHOLD else "Benign"
+                prediction = (
+                    "Malignant"
+                    if probability >= THRESHOLD
+                    else "Benign"
+                )
 
                 prediction_score = (
-                    probability if prediction == "Malignant"
+                    probability
+                    if prediction == "Malignant"
                     else 1 - probability
                 ) * 100
 
             st.divider()
 
-            st.markdown('<p class="section-label">02 — ANALYSIS REPORT</p>', unsafe_allow_html=True)
+            st.markdown(
+                '<p class="section-label">02 — ANALYSIS REPORT</p>',
+                unsafe_allow_html=True
+            )
+
             st.header("Skin Analysis Results")
 
             st.metric(
@@ -357,7 +387,11 @@ else:
 
 st.divider()
 
-st.markdown('<p class="section-label">03 — MODEL EVALUATION</p>', unsafe_allow_html=True)
+st.markdown(
+    '<p class="section-label">03 — MODEL EVALUATION</p>',
+    unsafe_allow_html=True
+)
+
 st.header("Model Performance")
 
 st.write(
@@ -373,7 +407,11 @@ col4.metric("ROC-AUC", "93.36%")
 
 st.divider()
 
-st.markdown('<p class="section-label">04 — ABOUT THE PROJECT</p>', unsafe_allow_html=True)
+st.markdown(
+    '<p class="section-label">04 — ABOUT THE PROJECT</p>',
+    unsafe_allow_html=True
+)
+
 st.header("About This Application")
 
 st.markdown(
