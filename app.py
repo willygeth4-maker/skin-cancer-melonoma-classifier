@@ -8,6 +8,7 @@ from PIL import Image
 
 st.set_page_config(
     page_title="Skin Health Check-up",
+    page_icon="",
     layout="wide",
     initial_sidebar_state="collapsed"
 )
@@ -23,215 +24,14 @@ THRESHOLD = 0.5
 def load_model():
     return tf.keras.models.load_model(MODEL_PATH)
 
-if not os.path.exists(MODEL_PATH):
-    st.error("Trained model file not found.")
-    st.stop()
-
-try:
-    model = load_model()
-except Exception as e:
-    st.error(f"Could not load model: {e}")
-    st.stop()
+model = load_model()
 
 if os.path.exists(VIDEO_PATH):
     with open(VIDEO_PATH, "rb") as video_file:
-        video_base64 = base64.b64encode(video_file.read()).decode("utf-8")
+        video_base64 = base64.b64encode(video_file.read()).decode()
 
     st.markdown(
         f"""
-        <style>
-        .stApp {{
-            background: transparent;
-        }}
-
-        #background-video {{
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            z-index: -2;
-            pointer-events: none;
-        }}
-
-        .stApp::before {{
-            content: "";
-            position: fixed;
-            inset: 0;
-            background: linear-gradient(
-                120deg,
-                rgba(255,255,255,0.83),
-                rgba(225,229,232,0.72),
-                rgba(255,255,255,0.85)
-            );
-            z-index: -1;
-            pointer-events: none;
-        }}
-
-        [data-testid="stHeader"] {{
-            background: transparent;
-        }}
-
-        [data-testid="stSidebar"] {{
-            background: rgba(245,247,248,0.96);
-        }}
-
-        .block-container {{
-            max-width: 1150px;
-            padding-top: 3rem;
-            padding-bottom: 3rem;
-        }}
-
-        h1 {{
-            color: #30383F !important;
-            font-size: 46px !important;
-            font-weight: 700 !important;
-            letter-spacing: -1px;
-        }}
-
-        h2 {{
-            color: #3C464E !important;
-            font-weight: 650 !important;
-        }}
-
-        h3, h4 {{
-            color: #4A555E !important;
-            font-weight: 600 !important;
-        }}
-
-        p {{
-            color: #59656E !important;
-            line-height: 1.8;
-        }}
-
-        label {{
-            color: #46525B !important;
-            font-weight: 500 !important;
-        }}
-
-        [data-testid="stCaptionContainer"] {{
-            color: #78838C !important;
-            letter-spacing: 2px;
-            font-size: 12px;
-            font-weight: 600;
-        }}
-
-        [data-testid="stMetric"] {{
-            background: rgba(255,255,255,0.82);
-            border: 1px solid rgba(160,170,178,0.3);
-            border-radius: 18px;
-            padding: 22px;
-            box-shadow: 0 8px 25px rgba(45,55,65,0.08);
-            backdrop-filter: blur(12px);
-        }}
-
-        [data-testid="stMetricLabel"] {{
-            color: #68747D !important;
-            font-size: 14px !important;
-        }}
-
-        [data-testid="stMetricValue"] {{
-            color: #303B44 !important;
-            font-size: 30px !important;
-            font-weight: 650 !important;
-        }}
-
-        [data-testid="stFileUploader"] {{
-            background: rgba(255,255,255,0.78);
-            border: 1px solid rgba(145,155,165,0.35);
-            border-radius: 18px;
-            padding: 22px;
-            box-shadow: 0 8px 25px rgba(45,55,65,0.06);
-        }}
-
-        [data-testid="stFileUploader"] section {{
-            border: 1px dashed #9BA6AE;
-            border-radius: 13px;
-            background: rgba(245,247,248,0.65);
-        }}
-
-        .stButton > button {{
-            background: linear-gradient(135deg, #3D4852, #77838D);
-            color: #FFFFFF !important;
-            border: 1px solid rgba(255,255,255,0.3);
-            border-radius: 13px;
-            min-height: 52px;
-            font-size: 16px;
-            font-weight: 600;
-            letter-spacing: 0.5px;
-            box-shadow: 0 7px 20px rgba(45,55,65,0.2);
-            transition: all 0.3s ease;
-        }}
-
-        .stButton > button:hover {{
-            background: linear-gradient(135deg, #697680, #A4ADB4);
-            transform: translateY(-3px);
-            box-shadow: 0 12px 25px rgba(45,55,65,0.25);
-            border: 1px solid rgba(255,255,255,0.5);
-            color: #FFFFFF !important;
-        }}
-
-        [data-testid="stImage"] {{
-            border-radius: 18px;
-            overflow: hidden;
-            box-shadow: 0 8px 25px rgba(45,55,65,0.12);
-        }}
-
-        [data-testid="stAlert"] {{
-            border-radius: 14px;
-            backdrop-filter: blur(8px);
-        }}
-
-        [data-testid="stProgressBar"] > div > div {{
-            background: linear-gradient(90deg, #77838D, #B5BEC4);
-            border-radius: 20px;
-        }}
-
-        hr {{
-            border-color: rgba(110,120,130,0.2);
-            margin-top: 30px;
-            margin-bottom: 30px;
-        }}
-
-        .welcome-card {{
-            background: rgba(255,255,255,0.58);
-            border: 1px solid rgba(255,255,255,0.7);
-            border-radius: 22px;
-            padding: 28px 32px;
-            margin: 20px 0 30px 0;
-            box-shadow: 0 10px 30px rgba(45,55,65,0.06);
-            backdrop-filter: blur(12px);
-        }}
-
-        .welcome-card p {{
-            font-size: 16px;
-            line-height: 1.8;
-            color: #56616A !important;
-            margin-bottom: 0;
-        }}
-
-        .section-label {{
-            color: #87929A !important;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-        }}
-
-        .footer {{
-            text-align: center;
-            padding: 30px 10px;
-            color: #68747D !important;
-            font-size: 13px;
-            letter-spacing: 2px;
-        }}
-
-        footer {{
-            visibility: hidden;
-        }}
-        </style>
-
         <video autoplay muted loop playsinline id="background-video">
             <source src="data:video/mp4;base64,{video_base64}" type="video/mp4">
         </video>
@@ -239,36 +39,198 @@ if os.path.exists(VIDEO_PATH):
         unsafe_allow_html=True
     )
 
-else:
-    st.markdown("""
+st.markdown(
+    """
     <style>
+    html, body, [data-testid="stAppViewContainer"],
+    [data-testid="stMain"], [data-testid="stMainBlockContainer"],
     .stApp {
-        background: linear-gradient(135deg, #FFFFFF, #E5E9EC);
+        background: transparent !important;
     }
 
-    h1, h2, h3, h4 {
+    #background-video {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        object-fit: cover;
+        z-index: -1;
+        pointer-events: none;
+    }
+
+    [data-testid="stHeader"] {
+        background: transparent !important;
+    }
+
+    [data-testid="stToolbar"] {
+        display: none;
+    }
+
+    [data-testid="stSidebar"] {
+        display: none;
+    }
+
+    .block-container {
+        padding-top: 2rem;
+        padding-bottom: 2rem;
+        max-width: 1200px;
+    }
+
+    h1 {
+        color: #FFFFFF !important;
+        font-size: 46px !important;
+        font-weight: 750 !important;
+        letter-spacing: -1px;
+        text-shadow: 0 2px 12px rgba(0,0,0,0.55);
+    }
+
+    h2 {
+        color: #FFFFFF !important;
+        font-weight: 650 !important;
+        text-shadow: 0 2px 8px rgba(0,0,0,0.55);
+    }
+
+    h3, h4 {
+        color: #FFFFFF !important;
+        font-weight: 600 !important;
+        text-shadow: 0 2px 8px rgba(0,0,0,0.55);
+    }
+
+    p, label, .stMarkdown {
+        color: #FFFFFF !important;
+        text-shadow: 0 1px 6px rgba(0,0,0,0.65);
+    }
+
+    [data-testid="stCaptionContainer"] {
+        color: #FFFFFF !important;
+        letter-spacing: 2px;
+        font-size: 12px;
+        font-weight: 600;
+        text-shadow: 0 1px 6px rgba(0,0,0,0.7);
+    }
+
+    [data-testid="stMetric"] {
+        background: rgba(255,255,255,0.88);
+        border: 1px solid rgba(255,255,255,0.7);
+        border-radius: 18px;
+        padding: 20px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.12);
+    }
+
+    [data-testid="stMetricLabel"],
+    [data-testid="stMetricValue"] {
         color: #30383F !important;
+        text-shadow: none !important;
     }
 
-    p, label {
+    [data-testid="stFileUploader"] {
+        background: rgba(255,255,255,0.88);
+        border: 1px solid rgba(255,255,255,0.8);
+        border-radius: 18px;
+        padding: 20px;
+    }
+
+    [data-testid="stFileUploader"] * {
+        color: #30383F !important;
+        text-shadow: none !important;
+    }
+
+    [data-testid="stImage"] {
+        border-radius: 18px;
+        overflow: hidden;
+    }
+
+    .stButton > button {
+        background: linear-gradient(135deg, #FFFFFF, #DCE1E5);
+        color: #30383F !important;
+        border: 1px solid rgba(255,255,255,0.9);
+        border-radius: 30px;
+        padding: 0.7rem 2rem;
+        font-size: 16px;
+        font-weight: 700;
+        transition: all 0.3s ease;
+        box-shadow: 0 5px 18px rgba(0,0,0,0.2);
+    }
+
+    .stButton > button:hover {
+        background: #FFFFFF;
+        color: #202A31 !important;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 22px rgba(0,0,0,0.25);
+        border: 1px solid #FFFFFF;
+    }
+
+    .welcome-card {
+        background: rgba(255,255,255,0.88);
+        border: 1px solid rgba(255,255,255,0.75);
+        border-radius: 22px;
+        padding: 25px 30px;
+        margin-bottom: 25px;
+        box-shadow: 0 5px 22px rgba(0,0,0,0.13);
+    }
+
+    .welcome-card h3 {
+        color: #30383F !important;
+        text-shadow: none !important;
+    }
+
+    .welcome-card p {
         color: #59656E !important;
+        text-shadow: none !important;
     }
+
+    .section-label {
+        color: #FFFFFF !important;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        text-shadow: 0 2px 7px rgba(0,0,0,0.7);
+    }
+
+    .result-card {
+        background: rgba(255,255,255,0.9);
+        border: 1px solid rgba(255,255,255,0.8);
+        border-radius: 20px;
+        padding: 25px;
+        margin-top: 15px;
+        box-shadow: 0 5px 22px rgba(0,0,0,0.15);
+    }
+
+    .result-card h2,
+    .result-card h3,
+    .result-card p {
+        color: #30383F !important;
+        text-shadow: none !important;
+    }
+
+    .footer {
+        text-align: center;
+        color: #FFFFFF !important;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 2px;
+        margin-top: 55px;
+        text-shadow: 0 2px 8px rgba(0,0,0,0.7);
+    }
+
+    .stProgress > div > div > div > div {
+        background-color: #667783;
+    }
+
     </style>
-    """, unsafe_allow_html=True)
-
-    st.warning("Background video not found.")
-
-st.caption("EPSILON AI ACADEMY  /  SKIN HEALTH TECHNOLOGY")
-st.title("Your Skin Health Check-up")
+    """,
+    unsafe_allow_html=True
+)
 
 st.markdown(
     """
-    <div class="welcome-card">
-        <p>
-        Welcome to your skin health check-up. This application uses
-        artificial intelligence and deep learning to analyse an
-        uploaded skin lesion image and provide a benign or malignant
-        classification.
+    <div style="text-align:center; padding:20px 0 15px 0;">
+        <div class="section-label">SKIN HEALTH ANALYSIS</div>
+        <h1>Skin Health Check-up</h1>
+        <p style="font-size:17px;">
+            AI-powered skin lesion classification
         </p>
     </div>
     """,
@@ -276,11 +238,27 @@ st.markdown(
 )
 
 st.markdown(
-    '<p class="section-label">01 — IMAGE ANALYSIS</p>',
+    """
+    <div class="welcome-card">
+        <h3>Welcome to Skin Health Check-up</h3>
+        <p>
+            Upload an image of a skin lesion to receive an AI-generated
+            classification indicating whether the image is predicted
+            as Benign or Malignant.
+        </p>
+        <p>
+            This application is an educational machine learning project
+            and is not a medical diagnosis.
+        </p>
+    </div>
+    """,
     unsafe_allow_html=True
 )
 
-st.header("Start Your Skin Check-up")
+st.markdown(
+    '<div class="section-label">01 — UPLOAD YOUR IMAGE</div>',
+    unsafe_allow_html=True
+)
 
 uploaded_file = st.file_uploader(
     "Choose a skin lesion image",
@@ -289,156 +267,130 @@ uploaded_file = st.file_uploader(
 
 if uploaded_file is not None:
 
-    try:
-        image = Image.open(uploaded_file).convert("RGB")
+    image = Image.open(uploaded_file).convert("RGB")
 
-        col1, col2 = st.columns([1.1, 0.9], gap="large")
+    col1, col2 = st.columns([1, 1], gap="large")
 
-        with col1:
-            st.image(
-                image,
-                caption="Uploaded Skin Image",
-                use_container_width=True
-            )
+    with col1:
+        st.markdown(
+            '<div class="section-label">UPLOADED IMAGE</div>',
+            unsafe_allow_html=True
+        )
+        st.image(image, use_container_width=True)
 
-        with col2:
-            st.subheader("Image Information")
-            st.metric("Image Width", f"{image.width} px")
-            st.metric("Image Height", f"{image.height} px")
-            st.write("Image format: RGB")
+    with col2:
+        st.markdown(
+            '<div class="section-label">IMAGE INFORMATION</div>',
+            unsafe_allow_html=True
+        )
 
-            analyze = st.button(
-                "Start Skin Analysis",
-                use_container_width=True
-            )
+        st.markdown(
+            f"""
+            <div class="welcome-card">
+                <p><b>File name:</b> {uploaded_file.name}</p>
+                <p><b>Image width:</b> {image.width} pixels</p>
+                <p><b>Image height:</b> {image.height} pixels</p>
+                <p><b>Image format:</b> {image.format or "RGB"}</p>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
 
-        if analyze:
+    st.markdown("---")
 
-            with st.spinner("Analysing your image..."):
+    if st.button("Start Skin Analysis", use_container_width=True):
 
-                processed_image = image.resize((IMG_SIZE, IMG_SIZE))
+        with st.spinner("Analyzing your image..."):
 
-                img_array = np.array(processed_image).astype("float32") / 255.0
-                img_array = np.expand_dims(img_array, axis=0)
+            resized_image = image.resize((IMG_SIZE, IMG_SIZE))
+            image_array = np.array(resized_image, dtype=np.float32) / 255.0
+            image_array = np.expand_dims(image_array, axis=0)
 
-                probability = float(
-                    model.predict(img_array, verbose=0).ravel()[0]
-                )
+            prediction = model.predict(image_array, verbose=0)
+            malignant_probability = float(np.squeeze(prediction))
 
-                prediction = (
-                    "Malignant"
-                    if probability >= THRESHOLD
-                    else "Benign"
-                )
-
-                prediction_score = (
-                    probability
-                    if prediction == "Malignant"
-                    else 1 - probability
-                ) * 100
-
-            st.divider()
-
-            st.markdown(
-                '<p class="section-label">02 — ANALYSIS REPORT</p>',
-                unsafe_allow_html=True
-            )
-
-            st.header("Skin Analysis Results")
-
-            st.metric(
-                label="Model Prediction",
-                value=prediction
-            )
-
-            col1, col2 = st.columns(2)
-
-            with col1:
-                st.metric(
-                    "Malignant Probability",
-                    f"{probability * 100:.2f}%"
-                )
-
-            with col2:
-                st.metric(
-                    "Model Score for Predicted Class",
-                    f"{prediction_score:.2f}%"
-                )
-
-            st.write("Malignant probability")
-            st.progress(probability)
-
-            if prediction == "Malignant":
-                st.error(
-                    "The model classified this image as malignant. "
-                    "Please seek assessment from a qualified dermatologist."
-                )
+            if malignant_probability >= THRESHOLD:
+                predicted_class = "Malignant"
+                predicted_score = malignant_probability
             else:
-                st.success(
-                    "The model classified this image as benign. "
-                    "This result does not rule out skin cancer."
-                )
+                predicted_class = "Benign"
+                predicted_score = 1 - malignant_probability
 
-    except Exception as e:
-        st.error(f"Could not process image: {e}")
+        st.markdown("---")
 
-else:
-    st.info("Upload a skin lesion image to begin your analysis.")
+        st.markdown(
+            '<div class="section-label">02 — ANALYSIS RESULTS</div>',
+            unsafe_allow_html=True
+        )
 
-st.divider()
+        if predicted_class == "Malignant":
+            st.error("The model predicted: Malignant")
+        else:
+            st.success("The model predicted: Benign")
+
+        result_col1, result_col2 = st.columns(2)
+
+        with result_col1:
+            st.metric(
+                "Malignant Probability",
+                f"{malignant_probability * 100:.2f}%"
+            )
+
+        with result_col2:
+            st.metric(
+                "Model Score for Predicted Class",
+                f"{predicted_score * 100:.2f}%"
+            )
+
+        st.progress(malignant_probability)
+
+        if predicted_class == "Malignant":
+            st.warning(
+                "The model identified patterns associated with the "
+                "malignant class. This result is not a diagnosis. "
+                "Please consult a qualified dermatologist for professional assessment."
+            )
+        else:
+            st.info(
+                "The model classified this image as benign. "
+                "This result does not rule out skin cancer. "
+                "Consult a dermatologist if you have concerns or notice changes."
+            )
+
+        st.markdown(
+            """
+            <div class="result-card">
+                <h3>Important Medical Notice</h3>
+                <p>
+                    This application is designed for educational and
+                    research purposes. Its predictions should not be
+                    used as a substitute for professional medical
+                    examination, diagnosis, or treatment.
+                </p>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
+
+st.markdown("---")
 
 st.markdown(
-    '<p class="section-label">03 — MODEL EVALUATION</p>',
+    '<div class="section-label">03 — MODEL PERFORMANCE</div>',
     unsafe_allow_html=True
 )
 
-st.header("Model Performance")
+metric1, metric2, metric3, metric4 = st.columns(4)
 
-st.write(
-    "Evaluation results of the selected CNN model on the test dataset."
-)
-
-col1, col2, col3, col4 = st.columns(4)
-
-col1.metric("Accuracy", "85.45%")
-col2.metric("Malignant Precision", "81.10%")
-col3.metric("Malignant Recall", "88.67%")
-col4.metric("ROC-AUC", "93.36%")
-
-st.divider()
-
-st.markdown(
-    '<p class="section-label">04 — ABOUT THE PROJECT</p>',
-    unsafe_allow_html=True
-)
-
-st.header("About This Application")
-
-st.markdown(
-    """
-    <div class="welcome-card">
-        <p>
-        This application uses a Convolutional Neural Network (CNN)
-        trained to classify skin lesion images into benign and
-        malignant categories. The project demonstrates the use of
-        deep learning for image classification in healthcare.
-        </p>
-    </div>
-    """,
-    unsafe_allow_html=True
-)
-
-st.warning(
-    "Educational project only. This application is not a medical "
-    "diagnostic tool. Its predictions cannot replace professional "
-    "medical assessment."
-)
+metric1.metric("Accuracy", "85.45%")
+metric2.metric("Malignant Precision", "81.10%")
+metric3.metric("Malignant Recall", "88.67%")
+metric4.metric("ROC-AUC", "93.36%")
 
 st.markdown(
     """
     <div class="footer">
         EPSILON AI ACADEMY
-        <br>
+        <br><br>
         SKIN HEALTH CLASSIFICATION PROJECT
     </div>
     """,
