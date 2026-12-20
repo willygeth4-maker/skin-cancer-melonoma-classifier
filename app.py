@@ -109,20 +109,20 @@ st.markdown(
         font-weight: 600;
         text-shadow: 0 1px 6px rgba(0,0,0,0.7);
     }
+[data-testid="stMetric"] {
+    background: rgba(0, 0, 0, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.25);
+        }
 
-    [data-testid="stMetric"] {
-        background: rgba(255,255,255,0.88);
-        border: 1px solid rgba(255,255,255,0.7);
-        border-radius: 18px;
-        padding: 20px;
-        box-shadow: 0 5px 20px rgba(0,0,0,0.12);
-    }
-
-    [data-testid="stMetricLabel"],
-    [data-testid="stMetricValue"] {
-        color: #30383F !important;
-        text-shadow: none !important;
-    }
+[data-testid="stMetricLabel"],
+[data-testid="stMetricValue"] {
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+    text-shadow: none !important;
+}
 
     [data-testid="stFileUploader"] {
         background: rgba(255,255,255,0.88);
